@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 11: Data and Information — Quiz &amp; Study Hub | Delta International School</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 3D Flashcard Flip Mechanics */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    /* Subtle Feedback Pop on Option Click */
+    @keyframes feedbackPop {
+      0% { transform: scale(0.988); }
+      50% { transform: scale(1.008); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: feedbackPop 0.24s ease-out;
+    }
+
+    /* Confetti Celebration Particles */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(260px) rotate(540deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      animation: confettiFall 2.4s ease-out forwards;
+      pointer-events: none;
+    }
+
+    /* Clean Scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Sticky Top Academic Header & Live Scoreboard -->
+  <header class="bg-slate-900 text-white border-b-4 border-indigo-500 shadow-lg sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+      <!-- Brand Identity & Title -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-12 rounded-xl bg-indigo-950 border border-amber-400/75 flex flex-col items-center justify-center shadow-inner shrink-0">
+          <span class="text-[8px] font-extrabold tracking-widest text-amber-300 uppercase">DELTA</span>
+          <span class="text-lg font-serif font-bold text-amber-400 leading-none mt-0.5">&delta;</span>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+            Grade 11: Data and Information — Quiz &amp; Study Hub
+          </h1>
+          <p class="text-xs sm:text-sm text-indigo-200 mt-0.5">
+            Delta International School • Computer • Unit 2: Data Types, Encoding &amp; Validation (Worksheets 8–10)
+          </p>
+        </div>
+      </div>
+
+      <!-- Live Scoreboard Pill -->
+      <div class="flex items-center gap-3 bg-slate-800/95 border border-slate-700 px-4 py-2 rounded-2xl self-start lg:self-auto">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Live Scoreboard</div>
+          <div class="text-sm sm:text-base font-extrabold text-white flex items-baseline gap-2 flex-wrap">
+            <span>Score: <span id="score-correct" class="text-emerald-400">0</span> <span class="text-slate-400 font-semibold">/ 27</span></span>
+            <span class="text-xs font-mono text-indigo-300 bg-indigo-950/90 px-2 py-0.5 rounded-md border border-indigo-700/70">
+              <span id="score-percent">0</span>% Acc.
+            </span>
+            <span class="text-[11px] font-mono text-slate-400">
+              (<span id="score-answered">0</span>/27 answered)
+            </span>
+          </div>
+        </div>
+        <div class="h-8 w-px bg-slate-700"></div>
+        <button
+          onclick="resetAllProgress()"
+          class="text-xs font-bold px-3 py-2 rounded-xl bg-slate-700 hover:bg-rose-600 text-slate-200 hover:text-white transition active:scale-95"
+          title="Clear all saved answers and restart"
+        >
+          Reset All
+        </button>
+      </div>
+    </div>
+
+    <!-- Real-Time Answered Progress Bar -->
+    <div class="w-full bg-slate-950 h-1.5">
+      <div
+        id="answered-progress-bar"
+        class="bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400 h-1.5 transition-all duration-300"
+        style="width: 0%"
+      ></div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- Collapsible Interactive Study & Simulation Lab (3 Tabs) -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <button
+        onclick="toggleSimulationLab()"
+        class="w-full px-5 py-4 flex items-center justify-between bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white hover:opacity-95 transition text-left"
+      >
+        <div class="flex items-center gap-3.5">
+          <span class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-xl shrink-0">
+            🔬
+          </span>
+          <div>
+            <h2 class="font-bold text-sm sm:text-base flex items-center gap-2 flex-wrap">
+              Interactive Study &amp; Simulation Lab
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                3 Interactive Labs
+              </span>
+            </h2>
+            <p class="text-xs text-slate-300 mt-0.5">
+              Calculate audio/video bit rates &amp; asymmetric encryption, test Excel data validation rules &amp; alerts, or review the Quick Reference!
+            </p>
+          </div>
+        </div>
+        <span id="lab-chevron-badge" class="text-xs font-bold px-3.5 py-1.5 rounded-xl bg-white/10 text-amber-300 border border-white/15 shrink-0">
+          Open Lab ▼
+        </span>
+      </button>
+
+      <!-- Lab Drawer Body -->
+      <div id="simulation-lab-body" class="hidden border-t border-slate-200 bg-slate-50">
+        <!-- 3 Lab Tab Buttons -->
+        <div class="px-5 pt-3 flex flex-wrap gap-2 border-b border-slate-200 bg-white">
+          <button
+            id="lab-tab-btn-encoding"
+            onclick="switchLabTab('encoding')"
+            class="px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-indigo-600 text-indigo-700 transition"
+          >
+            1. Bit Rate &amp; Media Encoding Lab
+          </button>
+          <button
+            id="lab-tab-btn-validation"
+            onclick="switchLabTab('validation')"
+            class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition"
+          >
+            2. Excel Data Validation Sandbox
+          </button>
+          <button
+            id="lab-tab-btn-reference"
+            onclick="switchLabTab('reference')"
+            class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition"
+          >
+            3. Data Types &amp; Validation Quick Reference
+          </button>
+        </div>
+
+        <!-- ==================== TAB 1: BIT RATE & MEDIA ENCODING LAB ==================== -->
+        <div id="lab-panel-encoding" class="p-5 space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Audio Bit Rate Calculator (6 cols) -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-extrabold text-sm sm:text-base text-slate-900">🎵 Uncompressed Audio Bit Rate Calculator</h3>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  Formula: Rate × Depth × Channels
+                </span>
+              </div>
+
+              <!-- Quick Audio Presets -->
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="setAudioPreset(8000, 8, 1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white text-xs font-semibold transition">
+                  Voice Call (8 kHz, 8-bit, Mono)
+                </button>
+                <button onclick="setAudioPreset(44100, 16, 2)" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-600 hover:text-white text-xs font-bold transition">
+                  CD Music (44,100 Hz, 16-bit, Stereo)
+                </button>
+                <button onclick="setAudioPreset(48000, 24, 2)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-600 hover:text-white text-xs font-semibold transition">
+                  Studio (48 kHz, 24-bit, Stereo)
+                </button>
+              </div>
+
+              <!-- Sliders & Controls -->
+              <div class="space-y-3 text-xs">
+                <div>
+                  <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                    <span>Sample Rate (samples/sec):</span>
+                    <span id="audio-rate-label" class="font-mono font-bold text-indigo-700">44,100 Hz</span>
+                  </div>
+                  <input id="audio-rate-slider" type="range" min="8000" max="96000" step="100" value="44100" oninput="recalcAudioBitRate()" class="w-full accent-indigo-600 cursor-pointer" />
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Bit Depth:</label>
+                    <select id="audio-depth-select" onchange="recalcAudioBitRate()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-xs font-semibold">
+                      <option value="8">8-bit (256 levels)</option>
+                      <option value="16" selected>16-bit (65,536 levels)</option>
+                      <option value="24">24-bit (Studio)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Channels:</label>
+                    <select id="audio-channels-select" onchange="recalcAudioBitRate()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-xs font-semibold">
+                      <option value="1">1 — Mono</option>
+                      <option value="2" selected>2 — Stereo</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Result Banner -->
+              <div class="rounded-xl bg-slate-900 text-white p-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Calculated Bit Rate</div>
+                  <div id="audio-bitrate-kbps" class="text-xl font-mono font-extrabold text-emerald-400">1,411.2 kbps</div>
+                  <div id="audio-bitrate-bps" class="text-[11px] font-mono text-slate-300">1,411,200 bits/sec • ~10.58 MB per min</div>
+                </div>
+                <div class="text-right text-[11px] text-amber-300 bg-amber-500/10 border border-amber-400/30 px-3 py-1.5 rounded-lg max-w-[200px]">
+                  Compression (e.g. MP3) <strong>reduces</strong> file size (~128–320 kbps).
+                </div>
+              </div>
+            </div>
+
+            <!-- Video Resolution & Frame Rate Calculator (6 cols) -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-extrabold text-sm sm:text-base text-slate-900">🎬 Video Resolution &amp; Frame Rate Lab</h3>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  Pixels × 24-bit Color × FPS
+                </span>
+              </div>
+
+              <!-- Resolution & FPS Selectors -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Video Resolution Preset:</label>
+                  <select id="video-res-select" onchange="recalcVideoBitRate()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-xs font-semibold">
+                    <option value="800x600">SVGA (800 × 600)</option>
+                    <option value="1920x1080">Full HD 1080p (1920 × 1080)</option>
+                    <option value="3840x2160" selected>4K UHD (3840 × 2160)</option>
+                    <option value="7680x4320">8K UHD (7680 × 4320)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Frame Rate (FPS):</label>
+                  <select id="video-fps-select" onchange="recalcVideoBitRate()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-xs font-semibold">
+                    <option value="24" selected>24 fps (High Definition Films)</option>
+                    <option value="30">30 fps (Standard Broadcast)</option>
+                    <option value="60">60 fps (Smooth Sports / Gaming)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Compression Toggle -->
+              <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs">
+                <div>
+                  <span class="font-bold text-slate-800">Apply Video Compression (H.264 / HEVC):</span>
+                  <span class="block text-slate-500 text-[11px]">Reduces resolution/dimensions &amp; bit rate for streaming</span>
+                </div>
+                <button
+                  id="video-comp-toggle"
+                  onclick="toggleVideoCompression()"
+                  class="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-700 font-mono font-bold text-xs transition"
+                >
+                  RAW: OFF
+                </button>
+              </div>
+
+              <!-- Video Output Card -->
+              <div class="rounded-xl bg-slate-900 text-white p-4 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Active Dimensions &amp; Frame Rate</span>
+                  <span id="video-specs-pill" class="text-[11px] font-mono text-sky-300">3840 × 2160 @ 24 fps</span>
+                </div>
+                <div id="video-bitrate-readout" class="text-xl font-mono font-extrabold text-sky-400">
+                  4,777.57 Mbps (Uncompressed)
+                </div>
+                <div id="video-pixels-readout" class="text-[11px] font-mono text-slate-300">
+                  8,294,400 pixels/frame (8.29 MP) • 24 bits/pixel RGB
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Symmetric vs. Asymmetric Encryption Visualizer -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-extrabold text-sm sm:text-base text-slate-900">🔐 Encryption Flow Visualizer (Symmetric vs. Asymmetric)</h3>
+                <p class="text-xs text-slate-500">Compare key usage, processing speed, email encryption, and full disk encryption.</p>
+              </div>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                <button id="enc-mode-asym" onclick="setEncryptionMode('asymmetric')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition">
+                  Asymmetric (Public / Private Keys)
+                </button>
+                <button id="enc-mode-sym" onclick="setEncryptionMode('symmetric')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                  Symmetric (Single Shared Key)
+                </button>
+              </div>
+            </div>
+
+            <div id="enc-diagram-box" class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 2: EXCEL DATA VALIDATION SANDBOX ==================== -->
+        <div id="lab-panel-validation" class="hidden p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Rule Configuration Panel (6 cols) -->
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-sm sm:text-base text-slate-900">📊 Excel Data Validation Rule Setup</h3>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
+                Worksheets 9 &amp; 10
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Allow (Validation Check):</label>
+                <select id="val-rule-type" onchange="updateValidationRuleUI()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-xs">
+                  <option value="range_temp">Range Check: Temp (32°F – 113°F)</option>
+                  <option value="range_age">Range Check: Age (0 – 30)</option>
+                  <option value="format_decimal" selected>Format Check: Decimal (0 – 170 mm)</option>
+                  <option value="type_whole">Type Check: Whole Number Only</option>
+                  <option value="length_check">Length Check: Text Length (3 – 8 chars)</option>
+                  <option value="lookup_list">Lookup Check: Predefined List</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Error Alert Style:</label>
+                <select id="val-alert-style" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-xs">
+                  <option value="Stop">🛑 Stop (Blocks invalid entry)</option>
+                  <option value="Warning">⚠️ Warning (Asks confirmation)</option>
+                  <option value="Information">ℹ️ Information (Notifies user)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Ignore Blank Checkbox + Custom Error Message -->
+            <div class="space-y-3 pt-1">
+              <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                <input id="val-ignore-blank" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-indigo-600 rounded" />
+                <div class="text-xs">
+                  <span class="font-bold text-slate-800">Ignore blank</span>
+                  <span class="block text-slate-500 text-[11px]">
+                    When <strong>checked</strong>, empty cells are skipped. When <strong>deselected</strong>, blank cells are validated (like a Presence check) and rejected!
+                  </span>
+                </div>
+              </label>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Custom Error Alert Message:</label>
+                <input
+                  id="val-custom-msg"
+                  type="text"
+                  value="Invalid entry! Enter a decimal or integer measurement between 0 and 170 mm."
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Cell Entry & Alert Tester (6 cols) -->
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Cell <span class="font-mono text-emerald-700">B2</span> Live Entry Tester</h3>
+              <span id="val-rule-summary-pill" class="text-[11px] font-mono bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-200">
+                Decimal: 0 to 170
+              </span>
+            </div>
+
+            <div class="bg-emerald-950/5 border border-emerald-200 rounded-xl p-4 space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-2 rounded-lg bg-emerald-700 text-white font-mono text-xs font-bold">fx</span>
+                <div id="val-input-wrapper" class="flex-1">
+                  <input
+                    id="val-cell-input"
+                    type="text"
+                    placeholder="Type a value (or leave blank) and click Validate..."
+                    class="w-full px-3 py-2 rounded-xl border-2 border-emerald-500 bg-white font-mono text-sm focus:outline-none"
+                  />
+                </div>
+                <button
+                  onclick="runExcelValidationTest()"
+                  class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 shrink-0"
+                >
+                  Validate Cell
+                </button>
+              </div>
+
+              <!-- Quick Sample Value Buttons -->
+              <div id="val-quick-samples" class="flex flex-wrap items-center gap-1.5 text-xs">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Simulated Excel Dialog Output -->
+            <div id="val-result-box" class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
+              Enter a test value above or click a sample pill to see how Excel validates the cell.
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 3: QUICK REFERENCE CARDS ==================== -->
+        <div id="lab-panel-reference" class="hidden p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+            <div class="font-extrabold text-sm text-indigo-700">1. Static vs. Dynamic Data</div>
+            <p class="text-slate-600 leading-relaxed">
+              <strong>Static Data:</strong> Does not change once recorded (e.g., printed book, historical archive, CD-ROM).<br />
+              <strong>Dynamic Data:</strong> Updates frequently in real time (e.g., <strong>websites</strong>, live stock tickers, weather feeds).
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+            <div class="font-extrabold text-sm text-indigo-700">2. Nominal vs. Ordinal Data</div>
+            <p class="text-slate-600 leading-relaxed">
+              <strong>Nominal Data:</strong> Named categories with no inherent order (e.g., zoo animals, list of colors).<br />
+              <strong>Ordinal Data:</strong> Categories with a meaningful rank/order (e.g., <strong>test grades A, B, C, D, F</strong>).
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+            <div class="font-extrabold text-sm text-indigo-700">3. Audio &amp; Video Specs</div>
+            <p class="text-slate-600 leading-relaxed">
+              • Standard music sample rate: <strong>44,100 samples/sec</strong>.<br />
+              • <strong>4K UHD</strong> resolution: <strong>3840 × 2160</strong>.<br />
+              • High-definition film frame rate: <strong>24 fps</strong>.<br />
+              • Compression <strong>reduces</strong> audio file size and lowers video resolution, dimensions, &amp; bit rate.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+            <div class="font-extrabold text-sm text-emerald-700">4. Encryption Essentials</div>
+            <p class="text-slate-600 leading-relaxed">
+              • <strong>Asymmetric:</strong> Uses a <strong>public key</strong> to encrypt and a <strong>private key</strong> to decrypt (slower than symmetric due to higher processing power).<br />
+              • <strong>Disk Encryption:</strong> Secures the <strong>entire storage device</strong>.<br />
+              • <strong>Email Encryption:</strong> Ensures only the intended recipient can read it.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+            <div class="font-extrabold text-sm text-emerald-700">5. Core Validation Checks (WS 9)</div>
+            <p class="text-slate-600 leading-relaxed">
+              • <strong>Presence Check:</strong> Field cannot be left blank.<br />
+              • <strong>Range Check:</strong> Numbers within limits (e.g., age 0–30, temp 32°F–113°F).<br />
+              • <strong>Type Check:</strong> Blocks text in numeric fields.<br />
+              • <strong>Length Check:</strong> Checks character count limits (not fixed at 10).<br />
+              • <strong>Lookup Check:</strong> Pick from a predefined dropdown list.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+            <div class="font-extrabold text-sm text-emerald-700">6. Excel Validation II (WS 10)</div>
+            <p class="text-slate-600 leading-relaxed">
+              • <strong>Format (Decimal) Validation:</strong> Allows both <strong>integers and decimals</strong> in a range (e.g., 0 to 170 mm).<br />
+              • <strong>Ignore Blank (Deselected):</strong> Blank cells are validated and must meet criteria.<br />
+              • <strong>Custom Error Alert:</strong> Explains why input is invalid and guides the user to fix it.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Study Controls, Worksheet Filters & Mode Toggle -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <!-- Worksheet Filter Tabs -->
+        <div class="space-y-1.5">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">
+            Filter by Worksheet / Lesson
+          </span>
+          <div class="flex flex-wrap gap-2">
+            <button
+              data-filter="all"
+              onclick="setFilter('all')"
+              class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-indigo-600 text-white shadow-sm"
+            >
+              All Questions (27)
+            </button>
+            <button
+              data-filter="ws8"
+              onclick="setFilter('ws8')"
+              class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200"
+            >
+              Worksheet 8: Data Types &amp; Encoding (11)
+            </button>
+            <button
+              data-filter="ws9"
+              onclick="setFilter('ws9')"
+              class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200"
+            >
+              Worksheet 9: Data Validation (8)
+            </button>
+            <button
+              data-filter="ws10"
+              onclick="setFilter('ws10')"
+              class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200"
+            >
+              Worksheet 10: Data Validation II (8)
+            </button>
+            <button
+              id="retry-incorrect-tab"
+              data-filter="incorrect"
+              onclick="setFilter('incorrect')"
+              class="hidden filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100"
+            >
+              Retry Incorrect (<span id="incorrect-badge-count">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode Toggle & Show Answer Key -->
+        <div class="flex flex-wrap items-center gap-2.5 pt-2 xl:pt-5 border-t xl:border-t-0 border-slate-100">
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <button
+              id="mode-btn-quiz"
+              onclick="setMode('quiz')"
+              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition"
+            >
+              Practice Quiz
+            </button>
+            <button
+              id="mode-btn-flashcard"
+              onclick="setMode('flashcard')"
+              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition"
+            >
+              3D Flashcards
+            </button>
+          </div>
+
+          <button
+            id="show-key-btn"
+            onclick="toggleShowAnswerKey()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition"
+          >
+            Show Answer Key
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Filter Info Strip -->
+      <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
+        <div id="active-filter-caption">
+          Showing all <strong>27 questions</strong> across Worksheets 8, 9, and 10 (Unit 2: Data and Information).
+        </div>
+        <div class="font-mono text-[11px] text-slate-500 shrink-0" id="shown-counter-pill">
+          27 questions shown
+        </div>
+      </div>
+    </section>
+
+    <!-- PRACTICE QUIZ VIEW -->
+    <section id="quiz-section" class="space-y-4">
+      <!-- Question cards dynamically injected -->
+    </section>
+
+    <!-- 3D FLASHCARDS VIEW -->
+    <section id="flashcard-section" class="hidden max-w-2xl mx-auto space-y-5 py-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-500">
+        <span id="fc-progress-text">Card 1 of 27</span>
+        <span class="text-[11px] font-mono text-slate-400">Keyboard: ← / → Navigate • Space Flip</span>
+        <span id="fc-topic-pill" class="px-2.5 py-1 rounded-full bg-indigo-950 text-indigo-200">Worksheet 8</span>
+      </div>
+
+      <!-- 3D Flip Card -->
+      <div onclick="flipFlashcard()" class="perspective-1000 cursor-pointer select-none">
+        <div id="fc-inner-box" class="relative w-full min-h-[320px] transform-style-3d">
+          <!-- Front -->
+          <div class="backface-hidden absolute inset-0 bg-white rounded-3xl border-2 border-slate-200 shadow-md p-6 sm:p-8 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Question</span>
+              <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200">
+                Click or Space to Flip ↻
+              </span>
+            </div>
+            <div id="fc-front-question" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-relaxed my-4">
+              Question...
+            </div>
+            <div id="fc-front-options" class="text-xs sm:text-sm text-slate-600 font-medium space-y-1">
+              Options...
+            </div>
+          </div>
+
+          <!-- Back -->
+          <div class="backface-hidden rotate-y-180 absolute inset-0 bg-slate-900 text-white rounded-3xl border-2 border-indigo-500 shadow-xl p-6 sm:p-8 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Official Answer</span>
+              <span class="text-xs text-slate-300 bg-white/10 px-2.5 py-1 rounded-lg">Click to Flip Back ↺</span>
+            </div>
+            <div class="my-4 space-y-3">
+              <div id="fc-back-answer" class="text-xl sm:text-2xl font-extrabold text-emerald-400">
+                Answer
+              </div>
+              <p id="fc-back-explanation" class="text-sm text-slate-200 leading-relaxed bg-white/5 p-3.5 rounded-2xl border border-white/10">
+                Explanation...
+              </p>
+            </div>
+            <div class="text-[11px] font-mono text-slate-400">
+              Delta International School • Grade 11: Data and Information
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flashcard Controls -->
+      <div class="flex items-center justify-between gap-3">
+        <button
+          onclick="prevFlashcard()"
+          class="flex-1 py-3 px-4 rounded-2xl bg-white hover:bg-slate-100 border border-slate-200 font-bold text-sm text-slate-700 shadow-sm transition active:scale-95"
+        >
+          ← Previous
+        </button>
+        <button
+          onclick="flipFlashcard()"
+          class="py-3 px-5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shadow-sm transition active:scale-95"
+        >
+          Flip Card
+        </button>
+        <button
+          onclick="nextFlashcard()"
+          class="flex-1 py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition active:scale-95"
+        >
+          Next →
+        </button>
+      </div>
+    </section>
+
+    <!-- Completion Celebration Banner -->
+    <section
+      id="celebration-banner"
+      class="hidden relative overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 border-2 border-indigo-400/70 shadow-xl text-center space-y-4"
+    >
+      <div id="confetti-layer" class="inset-0 absolute pointer-events-none"></div>
+      <div class="relative z-10 space-y-3">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-500/20 border border-indigo-400 text-3xl">
+          🎓
+        </div>
+        <h3 class="text-2xl font-extrabold tracking-tight">All 27 Questions Completed!</h3>
+        <p id="celebration-summary-text" class="text-slate-200 max-w-xl mx-auto text-sm sm:text-base">
+          You completed all 27 questions across Worksheets 8, 9, and 10.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button
+            id="celebration-retry-btn"
+            onclick="setFilter('incorrect')"
+            class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition"
+          >
+            Review Missed Questions
+          </button>
+          <button
+            onclick="resetAllProgress()"
+            class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition"
+          >
+            Restart Full Quiz
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-5 text-center text-xs text-slate-500">
+    <div class="max-w-6xl mx-auto px-4">
+      Delta International School • Grade 11 Computer Science (Unit 2: Data and Information — Worksheets 8, 9 &amp; 10) • Interactive Study Hub
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * Complete Verbatim 27-Question Bank for Grade 11 Computer Science (Unit 2: Data and Information)
+     * Worksheets 8 (11 questions), 9 (8 questions), and 10 (8 questions).
+     */
+    const QUESTIONS = [
+      // ==================== WORKSHEET 8: Data Types and Encoding (11 Questions) ====================
+      {
+        id: 'ws8-q1',
+        num: 1,
+        worksheet: 'ws8',
+        worksheetName: 'Worksheet 8',
+        lesson: 'Lesson 3: Data Types and Encoding',
+        type: 'True/False',
+        question: 'A common audio sample rate for music is 44,100 samples per second.',
+        options: ['True', 'False'],
+        letters: ['A', 'B'],
+        correctIndex: 0,
+        explanation: '44.1 kHz (44,100 samples per second) is the standard CD-quality audio sample rate used for digital music.'
+      },
+      {
+        id: 'ws8-q2',
+        num: 2,
+        worksheet: 'ws8',
+        worksheetName: 'Worksheet 8',
+        lesson: 'Lesson 3: Data Types and Encoding',
+        type: 'True/False',
+        question: 'Websites are characterized as dynamic sources of data.',
+        options: ['True', 'False'],
+        letters: ['A', 'B'],
+        correctIndex: 0,
+        explanation: 'Websites update frequently and respond to user interactions and live feeds, making them dynamic data sources.'
+      },
+      {
+        id: 'ws8-q3',
+        num: 3,
+        worksheet: 'ws8',
+        worksheetName: 'Worksheet 8',
+        lesson: 'Lesson 3: Data Types and Encoding',
+        type: 'True/False',
+        question: 'When sounds are compressed, the file size is increased.',
+        options: ['True', 'False'],
+        letters: ['A', 'B'],
+        correctIndex: 1,
+        explanation: 'Audio compression (such as MP3 or AAC) removes redundant or imperceptible frequencies to reduce file size, not increase it.'
+      },
+      {
+        id: 'ws8-q4',
+        num: 4,
+        worksheet: 'ws8',
+        worksheetName: 'Worksheet 8',
+        lesson: 'Lesson 3: Data Types and Encoding',
+        type: 'True/False',
+        question: 'Asymmetric encryption is faster than symmetric encryption because it requires less processing power.',
+        options: ['True', 'False'],
+        letters: ['A', 'B'],
+        correctIndex: 1,
+        explanation: 'Asymmetric encryption uses complex mathematical key pairs (public and private keys), requiring more processing power and running slower than symmetric encryption.'
+      },
+      {
+        id: 'ws8-q5',
+        num: 5,
+        worksheet: 'ws8',
+        worksheetName: 'Worksheet 8',
+        lesson: 'Lesson 3: Data Types and Encoding',
+        type: 'True/False',
+        question: 'Disk encryption protects individual files on a computer but does not secure the entire storage device.',
+        options: ['True', 'False'],
+        letters: ['A', 'B'],
+        correctIndex: 1,
+        explanation: 'Full-disk encryption secures the entire storage drive (OS, system files, and user data) so unauthorized users cannot read any data on the device.'
+      },
+      {
+        id: 'ws8-q6',
+        num: 6,
+        worksheet: 'ws8',
+        worksheetName: 'Worksheet 8',
+        lesson: 'Lesson 3: Data Types and Encoding',
+        type: 'True/False',
+        question: 'Encrypting an email ensures that only the intended recipient can read its content.',
+        options: ['True', 'False'],
+        letters: ['A', 'B'],
+        correctIndex: 0,
+        explanation: 'Email encryption scrambles the message contents so only the intended recipient holding the matching decryption key can read it.'
+      },
+      {
+        id: 'ws8-q7',
+        num: 7,
+        worksheet: 'ws8',
+        worksheetName: 'Worksheet 8',
+        lesson: 'Lesson 3: Data Types and Encoding',
+        type: 'MCQ',
+        question: 'Which of the following is TRUE about asymmetric encryption?',
+        options: [
+          'It uses the same key for both encryption and decryption.',
+          'It is faster than symmetric encryption due to lower processing power requirements.',
+          'It uses a public key to encrypt data and a private key to decrypt data.',
+          'Both the public and private keys are shared openly with everyone.'
+        ],
+        letters: ['A', 'B', 'C', 'D'],
+        correctIndex: 2,
+        explanation: 'Asymmetric (public-key) cryptography uses a mathematically linked pair: anyone can encrypt using the recipient’s public key, while only the recipient’s secret private key can decrypt it.'
+      },
+      {
+        id: 'ws8-q8',
+        num: 8,
+        worksheet: 'ws8',
+        worksheetName: 'Worksheet 8',
+        lesson: 'Lesson 3: Data Types and Encoding',
+        type: 'MCQ',
+        question: 'Which of the following is a result of video compression?',
+        options: [
+          'Reduction in resolution only',
+          'Reduction in bit rate only',
+          'Reduction in dimensions only',
+          'Reduction in resolution, dimensions, and bit rate'
+        ],
+        letters: ['A', 'B', 'C', 'D'],
+        correctIndex: 3,
+        explanation: 'Compressing video lowers overall file size and bandwidth needs by reducing resolution, frame dimensions, and bit rate.'
+      },
+      {
+        id: 'ws8-q9',
+        num: 9,
+        worksheet: 'ws8',
+        worksheetName: 'Worksheet 8',
+        lesson: 'Lesson 3: Data Types and Encoding',
+        type: 'MCQ',
+        question: 'Which of the following refers to the resolution of 4K UHD?',
+        options: [
+          '7680 x 4320',
+          '1920 x 1080',
+          '3840 x 2160',
+          '800 x 600'
+        ],
+        letters: ['A', 'B', 'C', 'D'],
+        correctIndex: 2,
+        explanation: '4K Ultra High Definition (UHD) has pixel dimensions of 3840 × 2160 (four times the pixel count of 1920 × 1080 Full HD).'
+      },
+      {
+        id: 'ws8-q10',
+        num: 10,
+        worksheet: 'ws8',
+        worksheetName: 'Worksheet 8',
+        lesson: 'Lesson 3: Data Types and Encoding',
+        type: 'MCQ',
+        question: 'Which frame rate is used in high definition films?',
+        options: [
+          '24 frames per second',
+          '100 frames per second',
+          '50 or 60 frames per second',
+          '80 frames per second'
+        ],
+        letters: ['A', 'B', 'C', 'D'],
+        correctIndex: 0,
+        explanation: '24 frames per second (24 fps) is the cinema industry standard frame rate used in high-definition films.'
+      },
+      {
+        id: 'ws8-q11',
+        num: 11,
+        worksheet: 'ws8',
+        worksheetName: 'Worksheet 8',
+        lesson: 'Lesson 3: Data Types and Encoding',
+        type: 'MCQ',
+        question: 'Which of the following is an example of ordinal data?',
+        options: [
+          'Types of animals in a zoo (mammals, birds, reptiles)',
+          'Test scores graded as A, B, C, D, or F',
+          'The number of visitors to a museum',
+          'A list of colors (red, blue, green)'
+        ],
+        letters: ['A', 'B', 'C', 'D'],
+        correctIndex: 1,
+        explanation: 'Ordinal data consists of categories with a clear rank or order (A > B > C > D > F), whereas animal types and colors are nominal and visitor counts are discrete numeric.'
+      },
+
+      // ==================== WORKSHEET 9: Data Validation (8 Questions) ====================
+      {
+        id: 'ws9-q12',
+        num: 12,
+        worksheet: 'ws9',
+        worksheetName: 'Worksheet 9',
+        lesson: 'Lesson 4: Data Validation',
+        type: 'True/False',
+        question: 'The "Lookup" check reduces errors by allowing users to select values from a predefined list rather than typing them manually.',
+        options: ['True', 'False'],
+        letters: ['a', 'b'],
+        correctIndex: 0,
+        explanation: 'A Lookup check presents a dropdown list of valid options, preventing typos and invalid entries.'
+      },
+      {
+        id: 'ws9-q13',
+        num: 13,
+        worksheet: 'ws9',
+        worksheetName: 'Worksheet 9',
+        lesson: 'Lesson 4: Data Validation',
+        type: 'True/False',
+        question: 'The "Length" check ensures that data entered into a field is always exactly 10 characters long.',
+        options: ['True', 'False'],
+        letters: ['a', 'b'],
+        correctIndex: 1,
+        explanation: 'A Length check verifies whether input meets any configured character limit (minimum, maximum, or exact length)—it is not fixed to 10 characters.'
+      },
+      {
+        id: 'ws9-q14',
+        num: 14,
+        worksheet: 'ws9',
+        worksheetName: 'Worksheet 9',
+        lesson: 'Lesson 4: Data Validation',
+        type: 'True/False',
+        question: 'The "Range" check is used to verify that entered numbers fall within a specific range, such as an age between 0 and 30.',
+        options: ['True', 'False'],
+        letters: ['a', 'b'],
+        correctIndex: 0,
+        explanation: 'Range validation checks that a numeric or date value lies between a specified minimum and maximum boundary (e.g., 0 to 30).'
+      },
+      {
+        id: 'ws9-q15',
+        num: 15,
+        worksheet: 'ws9',
+        worksheetName: 'Worksheet 9',
+        lesson: 'Lesson 4: Data Validation',
+        type: 'True/False',
+        question: 'The "Type" check prevents users from entering text into a field meant for numeric data.',
+        options: ['True', 'False'],
+        letters: ['a', 'b'],
+        correctIndex: 0,
+        explanation: 'Type validation ensures entered data matches the expected data type (such as whole numbers, decimals, or dates) and rejects text in numeric fields.'
+      },
+      {
+        id: 'ws9-q16',
+        num: 16,
+        worksheet: 'ws9',
+        worksheetName: 'Worksheet 9',
+        lesson: 'Lesson 4: Data Validation',
+        type: 'True/False',
+        question: 'The "Presence" check ensures that fields can be left blank if they are not required.',
+        options: ['True', 'False'],
+        letters: ['a', 'b'],
+        correctIndex: 1,
+        explanation: 'A Presence check ensures mandatory fields are NOT left blank—it requires a value to be entered before proceeding.'
+      },
+      {
+        id: 'ws9-q17',
+        num: 17,
+        worksheet: 'ws9',
+        worksheetName: 'Worksheet 9',
+        lesson: 'Lesson 4: Data Validation',
+        type: 'MCQ',
+        question: 'What is the primary purpose of data validation?',
+        options: [
+          'To collect data from multiple sources automatically.',
+          'To ensure that inputted data matches acceptable rules and values.',
+          'To visualize data using graphs and charts.',
+          'To store data securely in a database.'
+        ],
+        letters: ['a', 'b', 'c', 'd'],
+        correctIndex: 1,
+        explanation: 'Data validation preserves data integrity by checking that user inputs satisfy defined rules, formats, and bounds before acceptance.'
+      },
+      {
+        id: 'ws9-q18',
+        num: 18,
+        worksheet: 'ws9',
+        worksheetName: 'Worksheet 9',
+        lesson: 'Lesson 4: Data Validation',
+        type: 'MCQ',
+        question: 'Which validation type ensures that a field cannot be left empty?',
+        options: [
+          'Type check',
+          'LookUp check',
+          'Presence check',
+          'Range check'
+        ],
+        letters: ['a', 'b', 'c', 'd'],
+        correctIndex: 2,
+        explanation: 'The Presence check requires data to be present in a mandatory field and flags an error if the cell is left empty.'
+      },
+      {
+        id: 'ws9-q19',
+        num: 19,
+        worksheet: 'ws9',
+        worksheetName: 'Worksheet 9',
+        lesson: 'Lesson 4: Data Validation',
+        type: 'MCQ',
+        question: 'Which of the following is an example of a data validation rule?',
+        options: [
+          'Allowing all types of inputs in a field.',
+          'Ensuring numbers entered in a temperature field are between 32°F and 113°F.',
+          'Disabling error messages for invalid data.',
+          'Automatically converting text into numbers.'
+        ],
+        letters: ['a', 'b', 'c', 'd'],
+        correctIndex: 1,
+        explanation: 'Restricting temperature values to between 32°F and 113°F is a concrete range validation rule that blocks out-of-bounds readings.'
+      },
+
+      // ==================== WORKSHEET 10: Data Validation II (8 Questions) ====================
+      {
+        id: 'ws10-q20',
+        num: 20,
+        worksheet: 'ws10',
+        worksheetName: 'Worksheet 10',
+        lesson: 'Lesson 5: Data Validation II',
+        type: 'True/False',
+        question: 'The "Range" validation only works if you manually enter the values into each cell.',
+        options: ['True', 'False'],
+        letters: ['a', 'b'],
+        correctIndex: 1,
+        explanation: 'Range validation can reference cell addresses or formulas dynamically—you do not have to hard-code numbers manually into every individual cell.'
+      },
+      {
+        id: 'ws10-q21',
+        num: 21,
+        worksheet: 'ws10',
+        worksheetName: 'Worksheet 10',
+        lesson: 'Lesson 5: Data Validation II',
+        type: 'True/False',
+        question: 'In "Format" validation, selecting "Decimal" in the "Allow" field restricts the input to whole numbers only.',
+        options: ['True', 'False'],
+        letters: ['a', 'b'],
+        correctIndex: 1,
+        explanation: 'Selecting "Decimal" allows both decimal (fractional) numbers and whole numbers within the specified range—not whole numbers only.'
+      },
+      {
+        id: 'ws10-q22',
+        num: 22,
+        worksheet: 'ws10',
+        worksheetName: 'Worksheet 10',
+        lesson: 'Lesson 5: Data Validation II',
+        type: 'True/False',
+        question: '"Format" validation allows both integer and decimal values within a specified range, such as 0 to 170 millimeters.',
+        options: ['True', 'False'],
+        letters: ['a', 'b'],
+        correctIndex: 0,
+        explanation: 'Decimal format validation accepts both whole numbers (e.g., 45) and decimal values (e.g., 45.8) between 0 and 170.'
+      },
+      {
+        id: 'ws10-q23',
+        num: 23,
+        worksheet: 'ws10',
+        worksheetName: 'Worksheet 10',
+        lesson: 'Lesson 5: Data Validation II',
+        type: 'True/False',
+        question: 'The "Error Alert" can be customized in both "Type" and "Format" validation to display specific messages for invalid input.',
+        options: ['True', 'False'],
+        letters: ['a', 'b'],
+        correctIndex: 0,
+        explanation: 'In Excel Data Validation, every rule type (including Whole Number Type and Decimal Format validation) supports a customizable Error Alert tab.'
+      },
+      {
+        id: 'ws10-q24',
+        num: 24,
+        worksheet: 'ws10',
+        worksheetName: 'Worksheet 10',
+        lesson: 'Lesson 5: Data Validation II',
+        type: 'True/False',
+        question: '"Type" validation and "Format" validation can be applied to the same column for additional input restrictions.',
+        options: ['True', 'False'],
+        letters: ['a', 'b'],
+        correctIndex: 0,
+        explanation: 'Combining data type restrictions with format/range rules strengthens column-level data integrity.'
+      },
+      {
+        id: 'ws10-q25',
+        num: 25,
+        worksheet: 'ws10',
+        worksheetName: 'Worksheet 10',
+        lesson: 'Lesson 5: Data Validation II',
+        type: 'MCQ',
+        question: 'Which of the following best describes "Format" validation?',
+        options: [
+          'Ensuring the input is a whole number greater than or equal to 1.',
+          'Ensuring the input is a decimal within a specific range, such as 0 to 170.',
+          'Allowing only predefined values from a drop-down list.',
+          'Ensuring the input field is not left blank.'
+        ],
+        letters: ['a', 'b', 'c', 'd'],
+        correctIndex: 1,
+        explanation: 'Format (Decimal) validation verifies that entered values follow a valid numeric/decimal format within a defined min–max range such as 0 to 170.'
+      },
+      {
+        id: 'ws10-q26',
+        num: 26,
+        worksheet: 'ws10',
+        worksheetName: 'Worksheet 10',
+        lesson: 'Lesson 5: Data Validation II',
+        type: 'MCQ',
+        question: 'What happens if the "Ignore blank" option is deselected during validation?',
+        options: [
+          'Blank cells are automatically filled with default values.',
+          'Blank cells are skipped during validation.',
+          'Blank cells are validated and must meet the specified criteria.',
+          'Validation rules are disabled for the entire column.'
+        ],
+        letters: ['a', 'b', 'c', 'd'],
+        correctIndex: 2,
+        explanation: 'Deselecting "Ignore blank" forces Excel to evaluate empty cells against the validation criteria—rejecting blank entries.'
+      },
+      {
+        id: 'ws10-q27',
+        num: 27,
+        worksheet: 'ws10',
+        worksheetName: 'Worksheet 10',
+        lesson: 'Lesson 5: Data Validation II',
+        type: 'MCQ',
+        question: 'In the context of data validation, what is the purpose of setting a custom error message?',
+        options: [
+          'To automatically correct invalid data.',
+          'To notify the user why their input is invalid and guide them to correct it.',
+          'To block all data entry in a field.',
+          'To hide the validation rules from the user.'
+        ],
+        letters: ['a', 'b', 'c', 'd'],
+        correctIndex: 1,
+        explanation: 'A clear custom error message explains which validation rule was broken and tells the user how to enter valid data.'
+      }
+    ];
+
+    // ==================== APPLICATION STATE ====================
+    const STORAGE_KEY = 'delta_g11_data_info_v1';
+    let appState = {
+      filter: 'all',          // 'all' | 'ws8' | 'ws9' | 'ws10' | 'incorrect'
+      mode: 'quiz',           // 'quiz' | 'flashcard'
+      showAnswerKey: false,
+      answers: {},            // { [questionId]: selectedIndex }
+      fcIndex: 0,
+      fcFlipped: false,
+      celebrated: false
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (saved && typeof saved.answers === 'object') {
+        appState.answers = saved.answers;
+      }
+    } catch (e) {}
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: appState.answers }));
+      } catch (e) {}
+    }
+
+    function getFilteredQuestions() {
+      if (appState.filter === 'all') return QUESTIONS;
+      if (appState.filter === 'incorrect') {
+        return QUESTIONS.filter(q => appState.answers[q.id] !== undefined && appState.answers[q.id] !== q.correctIndex);
+      }
+      return QUESTIONS.filter(q => q.worksheet === appState.filter);
+    }
+
+    // ==================== SCOREBOARD & FILTER SYNC ====================
+    function updateHeaderAndFilters() {
+      let correct = 0;
+      let answered = 0;
+      let incorrect = 0;
+
+      QUESTIONS.forEach(q => {
+        const choice = appState.answers[q.id];
+        if (choice !== undefined) {
+          answered++;
+          if (choice === q.correctIndex) {
+            correct++;
+          } else {
+            incorrect++;
+          }
+        }
+      });
+
+      const accuracy = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+      const pctBar = Math.round((answered / QUESTIONS.length) * 100);
+
+      document.getElementById('score-correct').textContent = correct;
+      document.getElementById('score-percent').textContent = accuracy;
+      document.getElementById('score-answered').textContent = answered;
+      document.getElementById('answered-progress-bar').style.width = `${pctBar}%`;
+
+      // Retry Incorrect tab visibility
+      const retryTab = document.getElementById('retry-incorrect-tab');
+      document.getElementById('incorrect-badge-count').textContent = incorrect;
+      if (incorrect > 0) {
+        retryTab.classList.remove('hidden');
+      } else {
+        retryTab.classList.add('hidden');
+        if (appState.filter === 'incorrect') {
+          appState.filter = 'all';
+        }
+      }
+
+      // Highlight active filter button
+      document.querySelectorAll('.filter-tab').forEach(btn => {
+        const isCurrent = btn.dataset.filter === appState.filter;
+        if (btn.dataset.filter === 'incorrect') {
+          btn.className = isCurrent
+            ? 'filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-rose-600 text-white shadow-sm'
+            : (incorrect > 0
+                ? 'filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100'
+                : 'hidden filter-tab');
+        } else {
+          btn.className = isCurrent
+            ? 'filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-indigo-600 text-white shadow-sm'
+            : 'filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+
+      const captions = {
+        all: 'Showing all <strong>27 questions</strong> across Worksheets 8, 9, and 10 (Unit 2: Data and Information).',
+        ws8: '<strong>Worksheet 8</strong> (11/10/2026) — Unit 2, Lesson 3: Data Types and Encoding (Static/Dynamic, Nominal/Ordinal, Audio/Video Bit Rate &amp; Encryption).',
+        ws9: '<strong>Worksheet 9</strong> (18/10/2026) — Unit 2, Lesson 4: Data Validation (Lookup, Length, Range, Type, and Presence Checks).',
+        ws10: '<strong>Worksheet 10</strong> (25/10/2026) — Unit 2, Lesson 5: Data Validation II (Format/Decimal Validation, Ignore Blank &amp; Custom Error Alerts).',
+        incorrect: 'Showing only the <strong>questions you missed</strong> so you can review and correct them.'
+      };
+
+      const visible = getFilteredQuestions();
+      document.getElementById('active-filter-caption').innerHTML = captions[appState.filter] || '';
+      document.getElementById('shown-counter-pill').textContent = `${visible.length} question${visible.length === 1 ? '' : 's'} shown`;
+
+      // Completion Celebration Banner
+      const banner = document.getElementById('celebration-banner');
+      if (answered === QUESTIONS.length && appState.mode === 'quiz') {
+        banner.classList.remove('hidden');
+        document.getElementById('celebration-summary-text').innerHTML =
+          `You scored <strong class="text-emerald-400">${correct} / 27 (${accuracy}% Accuracy)</strong> across Worksheets 8, 9, and 10!`;
+        const retryBtn = document.getElementById('celebration-retry-btn');
+        if (incorrect > 0) {
+          retryBtn.classList.remove('hidden');
+        } else {
+          retryBtn.classList.add('hidden');
+        }
+        if (!appState.celebrated) {
+          appState.celebrated = true;
+          launchConfetti();
+        }
+      } else {
+        banner.classList.add('hidden');
+        appState.celebrated = false;
+      }
+    }
+
+    function launchConfetti() {
+      const layer = document.getElementById('confetti-layer');
+      if (!layer) return;
+      layer.innerHTML = '';
+      const colors = ['#6366f1', '#10b981', '#f59e0b', '#38bdf8', '#ec4899'];
+      for (let i = 0; i < 40; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.top = `${Math.random() * 15}px`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * 0.55}s`;
+        layer.appendChild(piece);
+      }
+    }
+
+    // ==================== RENDER PRACTICE QUIZ ====================
+    function renderQuiz() {
+      const container = document.getElementById('quiz-section');
+      const visible = getFilteredQuestions();
+
+      if (visible.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+            <div class="text-3xl">✨</div>
+            <h3 class="text-lg font-extrabold text-slate-900">No incorrect questions!</h3>
+            <p class="text-sm text-slate-500">All answered questions are currently correct.</p>
+            <button onclick="setFilter('all')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold">
+              Show All 27 Questions
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = visible.map(q => {
+        const userChoice = appState.answers[q.id];
+        const isAnswered = userChoice !== undefined;
+        const reveal = isAnswered || appState.showAnswerKey;
+        const isUserRight = userChoice === q.correctIndex;
+
+        let cardBorder = 'border-slate-200';
+        if (isAnswered) {
+          cardBorder = isUserRight
+            ? 'border-emerald-400 ring-2 ring-emerald-100'
+            : 'border-rose-400 ring-2 ring-rose-100';
+        } else if (appState.showAnswerKey) {
+          cardBorder = 'border-amber-300';
+        }
+
+        const wsBadgeStyle =
+          q.worksheet === 'ws8' ? 'bg-indigo-50 text-indigo-800 border-indigo-200' :
+          q.worksheet === 'ws9' ? 'bg-sky-50 text-sky-800 border-sky-200' :
+          'bg-emerald-50 text-emerald-800 border-emerald-200';
+
+        const gridCols = q.type === 'True/False' ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 md:grid-cols-2';
+
+        const optionsHtml = q.options.map((opt, idx) => {
+          const prefix = q.worksheet === 'ws8' ? `${q.letters[idx]}.` : `${q.letters[idx]})`;
+          let btnClass = 'border-slate-200 bg-white hover:bg-slate-50 hover:border-indigo-300 text-slate-800';
+          let pillClass = 'bg-slate-100 text-slate-700 border-slate-200';
+          let rightTag = '';
+
+          if (reveal) {
+            if (idx === q.correctIndex) {
+              btnClass = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-bold';
+              pillClass = 'bg-emerald-600 text-white border-emerald-600';
+              rightTag = '<span class="ml-auto text-emerald-700 font-extrabold text-xs sm:text-sm shrink-0">✓ Correct</span>';
+            } else if (isAnswered && idx === userChoice) {
+              btnClass = 'border-rose-500 bg-rose-50 text-rose-950 font-semibold';
+              pillClass = 'bg-rose-600 text-white border-rose-600';
+              rightTag = '<span class="ml-auto text-rose-700 font-extrabold text-xs sm:text-sm shrink-0">✕ Incorrect</span>';
+            } else {
+              btnClass = 'border-slate-200 bg-slate-50/70 text-slate-400';
+              pillClass = 'bg-slate-100 text-slate-400 border-slate-200';
+            }
+          }
+
+          return `
+            <button
+              onclick="selectOption('${q.id}', ${idx})"
+              class="w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-center gap-3 active:scale-[0.99] ${btnClass}"
+            >
+              <span class="w-8 h-8 rounded-lg border flex items-center justify-center text-xs font-mono font-bold shrink-0 ${pillClass}">
+                ${prefix}
+              </span>
+              <span class="text-sm sm:text-base leading-snug">${opt}</span>
+              ${rightTag}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <article id="qcard-${q.id}" class="bg-white rounded-2xl border ${cardBorder} p-5 sm:p-6 shadow-sm transition">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-mono font-extrabold text-white bg-slate-900 px-2.5 py-1 rounded-lg">
+                  Q${q.num}
+                </span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg border ${wsBadgeStyle}">
+                  ${q.worksheetName}
+                </span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                  ${q.type}
+                </span>
+                <span class="text-xs text-slate-500 hidden sm:inline">
+                  ${q.lesson}
+                </span>
+              </div>
+              ${isAnswered ? `
+                <button onclick="clearOption('${q.id}')" class="text-xs font-semibold text-slate-400 hover:text-slate-700 underline">
+                  Clear choice
+                </button>
+              ` : ''}
+            </div>
+
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-4">
+              ${q.question}
+            </h3>
+
+            <div class="grid ${gridCols} gap-2.5">
+              ${optionsHtml}
+            </div>
+
+            ${reveal ? `
+              <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 flex items-start gap-2.5">
+                <span class="text-base leading-none mt-0.5">💡</span>
+                <div>
+                  <span class="font-extrabold text-slate-900">Explanation:</span>
+                  ${q.explanation}
+                </div>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ==================== RENDER 3D FLASHCARDS ====================
+    function renderFlashcards() {
+      const visible = getFilteredQuestions();
+      if (visible.length === 0) return;
+
+      if (appState.fcIndex >= visible.length) appState.fcIndex = 0;
+      if (appState.fcIndex < 0) appState.fcIndex = visible.length - 1;
+
+      const q = visible[appState.fcIndex];
+      document.getElementById('fc-progress-text').textContent = `Card ${appState.fcIndex + 1} of ${visible.length} (Q${q.num})`;
+      document.getElementById('fc-topic-pill').textContent = `${q.worksheetName} • ${q.type}`;
+      document.getElementById('fc-front-question').textContent = q.question;
+
+      const optLines = q.options.map((o, i) => {
+        const prefix = q.worksheet === 'ws8' ? `${q.letters[i]}.` : `${q.letters[i]})`;
+        return `<div><strong class="font-mono text-slate-800">${prefix}</strong> ${o}</div>`;
+      }).join('');
+      document.getElementById('fc-front-options').innerHTML = optLines;
+
+      const correctPrefix = q.worksheet === 'ws8' ? `${q.letters[q.correctIndex]}.` : `${q.letters[q.correctIndex]})`;
+      document.getElementById('fc-back-answer').textContent = `${correctPrefix} ${q.options[q.correctIndex]}`;
+      document.getElementById('fc-back-explanation').textContent = q.explanation;
+
+      const inner = document.getElementById('fc-inner-box');
+      if (appState.fcFlipped) {
+        inner.classList.add('rotate-y-180');
+      } else {
+        inner.classList.remove('rotate-y-180');
+      }
+    }
+
+    function flipFlashcard() {
+      appState.fcFlipped = !appState.fcFlipped;
+      renderFlashcards();
+    }
+
+    function nextFlashcard() {
+      appState.fcFlipped = false;
+      appState.fcIndex++;
+      renderFlashcards();
+    }
+
+    function prevFlashcard() {
+      appState.fcFlipped = false;
+      appState.fcIndex--;
+      renderFlashcards();
+    }
+
+    // Keyboard navigation for 3D Flashcards (Space to flip, Left/Right arrows to navigate)
+    document.addEventListener('keydown', (e) => {
+      if (appState.mode !== 'flashcard') return;
+      if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        flipFlashcard();
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        nextFlashcard();
+      } else if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        prevFlashcard();
+      }
+    });
+
+    // ==================== QUIZ INTERACTION HANDLERS ====================
+    function selectOption(questionId, optionIdx) {
+      appState.answers[questionId] = optionIdx;
+      saveProgress();
+      renderApp();
+      const card = document.getElementById(`qcard-${questionId}`);
+      if (card) {
+        card.classList.remove('animate-pop');
+        void card.offsetWidth;
+        card.classList.add('animate-pop');
+      }
+    }
+
+    function clearOption(questionId) {
+      delete appState.answers[questionId];
+      saveProgress();
+      renderApp();
+    }
+
+    function setFilter(filterKey) {
+      appState.filter = filterKey;
+      appState.fcIndex = 0;
+      appState.fcFlipped = false;
+      renderApp();
+    }
+
+    function setMode(newMode) {
+      appState.mode = newMode;
+      const quizBtn = document.getElementById('mode-btn-quiz');
+      const fcBtn = document.getElementById('mode-btn-flashcard');
+      const quizSec = document.getElementById('quiz-section');
+      const fcSec = document.getElementById('flashcard-section');
+      const keyBtn = document.getElementById('show-key-btn');
+
+      if (newMode === 'quiz') {
+        quizBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition';
+        fcBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+        quizSec.classList.remove('hidden');
+        fcSec.classList.add('hidden');
+        keyBtn.classList.remove('hidden');
+      } else {
+        fcBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition';
+        quizBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+        fcSec.classList.remove('hidden');
+        quizSec.classList.add('hidden');
+        keyBtn.classList.add('hidden');
+      }
+      renderApp();
+    }
+
+    function toggleShowAnswerKey() {
+      appState.showAnswerKey = !appState.showAnswerKey;
+      const btn = document.getElementById('show-key-btn');
+      if (appState.showAnswerKey) {
+        btn.textContent = 'Hide Answer Key';
+        btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-slate-950 border border-amber-500 shadow-sm transition';
+      } else {
+        btn.textContent = 'Show Answer Key';
+        btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition';
+      }
+      renderQuiz();
+    }
+
+    function resetAllProgress() {
+      appState.answers = {};
+      appState.showAnswerKey = false;
+      appState.filter = 'all';
+      appState.fcIndex = 0;
+      appState.fcFlipped = false;
+      appState.celebrated = false;
+
+      const btn = document.getElementById('show-key-btn');
+      btn.textContent = 'Show Answer Key';
+      btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition';
+
+      saveProgress();
+      renderApp();
+    }
+
+    function renderApp() {
+      updateHeaderAndFilters();
+      if (appState.mode === 'quiz') {
+        renderQuiz();
+      } else {
+        renderFlashcards();
+      }
+    }
+
+    // ==================== SIMULATION LAB LOGIC ====================
+    function toggleSimulationLab() {
+      const body = document.getElementById('simulation-lab-body');
+      const chev = document.getElementById('lab-chevron-badge');
+      if (body.classList.contains('hidden')) {
+        body.classList.remove('hidden');
+        chev.textContent = 'Close Lab ▲';
+      } else {
+        body.classList.add('hidden');
+        chev.textContent = 'Open Lab ▼';
+      }
+    }
+
+    function switchLabTab(tabName) {
+      const tabs = ['encoding', 'validation', 'reference'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`lab-tab-btn-${t}`);
+        const panel = document.getElementById(`lab-panel-${t}`);
+        if (t === tabName) {
+          btn.className = 'px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-indigo-600 text-indigo-700 transition';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
+          panel.classList.add('hidden');
+        }
+      });
+    }
+
+    // ---------- Tab 1: Audio & Video Bit Rate + Encryption Lab ----------
+    function setAudioPreset(rate, depth, channels) {
+      document.getElementById('audio-rate-slider').value = rate;
+      document.getElementById('audio-depth-select').value = String(depth);
+      document.getElementById('audio-channels-select').value = String(channels);
+      recalcAudioBitRate();
+    }
+
+    function recalcAudioBitRate() {
+      const rate = parseInt(document.getElementById('audio-rate-slider').value, 10);
+      const depth = parseInt(document.getElementById('audio-depth-select').value, 10);
+      const channels = parseInt(document.getElementById('audio-channels-select').value, 10);
+
+      document.getElementById('audio-rate-label').textContent = `${rate.toLocaleString()} Hz`;
+
+      const bps = rate * depth * channels;
+      const kbps = (bps / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 });
+      const mbPerMin = ((bps * 60) / (8 * 1024 * 1024)).toFixed(2);
+
+      document.getElementById('audio-bitrate-kbps').textContent = `${kbps} kbps`;
+      document.getElementById('audio-bitrate-bps').textContent =
+        `${bps.toLocaleString()} bits/sec • ~${mbPerMin} MB per min`;
+    }
+
+    let videoCompressed = false;
+
+    function toggleVideoCompression() {
+      videoCompressed = !videoCompressed;
+      const btn = document.getElementById('video-comp-toggle');
+      if (videoCompressed) {
+        btn.textContent = 'COMPRESSED: ON';
+        btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-mono font-bold text-xs shadow-sm transition';
+      } else {
+        btn.textContent = 'RAW: OFF';
+        btn.className = 'px-3 py-1.5 rounded-lg bg-slate-200 text-slate-700 font-mono font-bold text-xs transition';
+      }
+      recalcVideoBitRate();
+    }
+
+    function recalcVideoBitRate() {
+      const resStr = document.getElementById('video-res-select').value;
+      const fps = parseInt(document.getElementById('video-fps-select').value, 10);
+      const [w, h] = resStr.split('x').map(Number);
+
+      const pixels = w * h;
+      const rawMbps = (pixels * 24 * fps) / 1_000_000;
+
+      if (!videoCompressed) {
+        document.getElementById('video-specs-pill').textContent = `${w} × ${h} @ ${fps} fps`;
+        document.getElementById('video-bitrate-readout').textContent = `${rawMbps.toLocaleString(undefined, { maximumFractionDigits: 2 })} Mbps (Raw)`;
+        document.getElementById('video-pixels-readout').textContent = `${pixels.toLocaleString()} pixels/frame (${(pixels / 1_000_000).toFixed(2)} MP) • 24-bit RGB`;
+      } else {
+        // Simulated ~120x H.264/HEVC compression reduction in dimensions/bit rate
+        const compMbps = Math.max(2.5, rawMbps / 140);
+        document.getElementById('video-specs-pill').textContent = `Compressed Stream @ ${fps} fps`;
+        document.getElementById('video-bitrate-readout').textContent = `${compMbps.toFixed(1)} Mbps (Compressed)`;
+        document.getElementById('video-pixels-readout').textContent = `Reduced resolution, dimensions & bit rate for smooth streaming`;
+      }
+    }
+
+    function setEncryptionMode(mode) {
+      const asymBtn = document.getElementById('enc-mode-asym');
+      const symBtn = document.getElementById('enc-mode-sym');
+      const box = document.getElementById('enc-diagram-box');
+
+      if (mode === 'asymmetric') {
+        asymBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition';
+        symBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        box.innerHTML = `
+          <div class="bg-white p-3.5 rounded-xl border border-indigo-200 space-y-1">
+            <div class="font-extrabold text-indigo-800">1. Sender Encrypts Data</div>
+            <p class="text-slate-600">Uses the recipient's openly shared <strong>Public Key</strong> to lock the message or email.</p>
+          </div>
+          <div class="bg-indigo-900 text-white p-3.5 rounded-xl text-center space-y-1">
+            <div class="font-mono text-[11px] text-amber-300">Asymmetric Key Pair</div>
+            <div class="font-bold">Higher Security • Slower Speed</div>
+            <p class="text-[11px] text-indigo-200">Requires higher processing power than symmetric encryption.</p>
+          </div>
+          <div class="bg-white p-3.5 rounded-xl border border-emerald-200 space-y-1">
+            <div class="font-extrabold text-emerald-800">2. Recipient Decrypts Data</div>
+            <p class="text-slate-600">Only the intended recipient's secret <strong>Private Key</strong> can unlock and read the message.</p>
+          </div>
+        `;
+      } else {
+        symBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition';
+        asymBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        box.innerHTML = `
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-1">
+            <div class="font-extrabold text-slate-800">1. Sender Encrypts Data</div>
+            <p class="text-slate-600">Locks the file or full storage disk using a <strong>Single Shared Secret Key</strong>.</p>
+          </div>
+          <div class="bg-emerald-900 text-white p-3.5 rounded-xl text-center space-y-1">
+            <div class="font-mono text-[11px] text-emerald-300">Single Shared Key</div>
+            <div class="font-bold">Very Fast Processing</div>
+            <p class="text-[11px] text-emerald-100">Ideal for full-disk encryption and bulk data, but requires safe key exchange.</p>
+          </div>
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-1">
+            <div class="font-extrabold text-slate-800">2. Recipient Decrypts Data</div>
+            <p class="text-slate-600">Uses the <strong>exact same shared key</strong> to decrypt the data back to readable form.</p>
+          </div>
+        `;
+      }
+    }
+
+    // ---------- Tab 2: Excel Data Validation Sandbox ----------
+    const VALIDATION_CONFIGS = {
+      range_temp: {
+        pill: 'Range Check: 32°F to 113°F',
+        defaultMsg: 'Temperature must be between 32°F and 113°F.',
+        samples: ['72', '32', '113', '150', 'abc', ''],
+        validate: (val) => {
+          const num = Number(val);
+          if (val === '' || isNaN(num)) return false;
+          return num >= 32 && num <= 113;
+        }
+      },
+      range_age: {
+        pill: 'Range Check: Age 0 to 30',
+        defaultMsg: 'Age must be a number between 0 and 30.',
+        samples: ['16', '0', '30', '35', '-2', ''],
+        validate: (val) => {
+          const num = Number(val);
+          if (val === '' || isNaN(num)) return false;
+          return num >= 0 && num <= 30;
+        }
+      },
+      format_decimal: {
+        pill: 'Format (Decimal): 0 to 170 mm',
+        defaultMsg: 'Invalid entry! Enter a decimal or integer measurement between 0 and 170 mm.',
+        samples: ['45.5', '120', '0', '170', '185.2', 'text', ''],
+        validate: (val) => {
+          const num = Number(val);
+          if (val === '' || isNaN(num)) return false;
+          return num >= 0 && num <= 170;
+        }
+      },
+      type_whole: {
+        pill: 'Type Check: Whole Number',
+        defaultMsg: 'Only whole numbers (integers) are allowed in this cell.',
+        samples: ['25', '0', '14.5', 'Hello', ''],
+        validate: (val) => {
+          if (val === '') return false;
+          const num = Number(val);
+          return !isNaN(num) && Number.isInteger(num);
+        }
+      },
+      length_check: {
+        pill: 'Length Check: 3 to 8 chars',
+        defaultMsg: 'Text length must be between 3 and 8 characters.',
+        samples: ['CS101', 'Delta11', 'Hi', 'TooLongText123', ''],
+        validate: (val) => val.length >= 3 && val.length <= 8
+      },
+      lookup_list: {
+        pill: 'Lookup List: Grade A, B, C, D, F',
+        defaultMsg: 'Please select a valid grade from the predefined list (A, B, C, D, F).',
+        samples: ['A', 'B', 'C', 'Z', '95', ''],
+        validate: (val) => ['A', 'B', 'C', 'D', 'F'].includes(val.trim())
+      }
+    };
+
+    function updateValidationRuleUI() {
+      const ruleKey = document.getElementById('val-rule-type').value;
+      const cfg = VALIDATION_CONFIGS[ruleKey];
+      document.getElementById('val-rule-summary-pill').textContent = cfg.pill;
+      document.getElementById('val-custom-msg').value = cfg.defaultMsg;
+
+      const wrapper = document.getElementById('val-input-wrapper');
+      if (ruleKey === 'lookup_list') {
+        wrapper.innerHTML = `
+          <select id="val-cell-input" class="w-full px-3 py-2 rounded-xl border-2 border-emerald-500 bg-white font-mono text-sm focus:outline-none">
+            <option value="">-- Select from Lookup List (or leave blank) --</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+            <option value="F">F</option>
+            <option value="Z">Z (Invalid test item)</option>
+          </select>
+        `;
+      } else {
+        wrapper.innerHTML = `
+          <input
+            id="val-cell-input"
+            type="text"
+            placeholder="Type a value (or leave blank) and click Validate..."
+            class="w-full px-3 py-2 rounded-xl border-2 border-emerald-500 bg-white font-mono text-sm focus:outline-none"
+          />
+        `;
+      }
+
+      const sampleContainer = document.getElementById('val-quick-samples');
+      sampleContainer.innerHTML =
+        `<span class="font-bold text-slate-600">Try sample:</span>` +
+        cfg.samples.map(s => {
+          const label = s === '' ? '(Blank)' : `"${s}"`;
+          return `<button onclick="testSampleValue('${s}')" class="px-2 py-0.5 rounded-md bg-white hover:bg-emerald-600 hover:text-white border border-slate-300 font-mono text-[11px] font-semibold transition">${label}</button>`;
+        }).join('');
+    }
+
+    function testSampleValue(sampleVal) {
+      const inputEl = document.getElementById('val-cell-input');
+      if (inputEl) {
+        inputEl.value = sampleVal;
+      }
+      runExcelValidationTest();
+    }
+
+    function runExcelValidationTest() {
+      const ruleKey = document.getElementById('val-rule-type').value;
+      const alertStyle = document.getElementById('val-alert-style').value;
+      const ignoreBlank = document.getElementById('val-ignore-blank').checked;
+      const customMsg = document.getElementById('val-custom-msg').value.trim() || 'The value you entered is not valid.';
+      const rawVal = document.getElementById('val-cell-input').value;
+      const trimmed = rawVal.trim();
+      const resultBox = document.getElementById('val-result-box');
+
+      if (trimmed === '') {
+        if (ignoreBlank) {
+          resultBox.className = 'rounded-xl border-2 border-sky-300 bg-sky-50 p-4 text-xs text-sky-950 space-y-1';
+          resultBox.innerHTML = `
+            <div class="font-extrabold">ℹ️ Cell Skipped ("Ignore blank" is CHECKED)</div>
+            <p>Because <strong>Ignore blank</strong> is selected, Excel allows the blank cell without running the validation rule.</p>
+          `;
+        } else {
+          resultBox.className = 'rounded-xl border-2 border-rose-400 bg-rose-50 p-4 text-xs text-rose-950 space-y-1';
+          resultBox.innerHTML = `
+            <div class="font-extrabold">🛑 Blank Cell Rejected ("Ignore blank" is DESELECTED)</div>
+            <p>Because <strong>Ignore blank</strong> is unchecked, blank cells are validated and must meet the rule criteria!</p>
+            <p class="font-mono text-[11px] bg-white/80 p-2 rounded border border-rose-200 mt-1">Alert [${alertStyle}]: ${customMsg}</p>
+          `;
+        }
+        return;
+      }
+
+      const isValid = VALIDATION_CONFIGS[ruleKey].validate(trimmed);
+      if (isValid) {
+        resultBox.className = 'rounded-xl border-2 border-emerald-400 bg-emerald-50 p-4 text-xs text-emerald-950 space-y-1';
+        resultBox.innerHTML = `
+          <div class="font-extrabold">✓ Valid Input Accepted: <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-emerald-200">${trimmed}</code></div>
+          <p>The entered value satisfies the <strong>${VALIDATION_CONFIGS[ruleKey].pill}</strong> rule and is stored in cell B2.</p>
+        `;
+      } else {
+        const icon = alertStyle === 'Stop' ? '🛑' : alertStyle === 'Warning' ? '⚠️' : 'ℹ️';
+        const actionDesc =
+          alertStyle === 'Stop' ? 'Entry is strictly blocked until the user enters a valid value.' :
+          alertStyle === 'Warning' ? 'Excel warns the user and asks whether they want to continue anyway.' :
+          'Excel displays the informational notice and allows the user to accept the value.';
+
+        resultBox.className = 'rounded-xl border-2 border-rose-400 bg-rose-50 p-4 text-xs text-rose-950 space-y-1.5';
+        resultBox.innerHTML = `
+          <div class="font-extrabold">${icon} Excel ${alertStyle} Error Alert Triggered for <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-rose-200">${trimmed}</code></div>
+          <div class="p-2.5 rounded-lg bg-white border border-rose-200 font-medium text-slate-800">
+            "${customMsg}"
+          </div>
+          <p class="text-[11px] text-rose-800">${actionDesc}</p>
+        `;
+      }
+    }
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+      recalcAudioBitRate();
+      recalcVideoBitRate();
+      setEncryptionMode('asymmetric');
+      updateValidationRuleUI();
+    });
+  </script>
+</body>
+</html>
